@@ -26,11 +26,13 @@ class PagePosition {
 }
 
 class PdfViewController {
-  late MethodChannel? _channel;
+  MethodChannel? _channel;
 
   bool _rendered = false;
 
   Completer<bool>? _onRender;
+
+  PagePosition? _pendingPosition;
 
   int? _numberOfPages;
 
@@ -54,13 +56,21 @@ class PdfViewController {
       _onRender?.complete(false);
     }
     _onRender = Completer();
-    setPagePosition(pagePosition.value);
+    final position = _pendingPosition ?? pagePosition.value;
+    _pendingPosition = null;
+    setPagePosition(position);
   }
 
   Future<void> setPagePosition(PagePosition? position) async {
     if (position == null) return;
-    final rendered = await _onRender?.future;
-    if (rendered!) {
+    final onRender = _onRender;
+    if (onRender == null) {
+      // No platform view yet: apply the position once the document renders.
+      _pendingPosition = position;
+      return;
+    }
+    final rendered = await onRender.future;
+    if (rendered) {
       await _channel?.invokeMethod<dynamic>(
           'setPagePosition', position.toMap());
     }

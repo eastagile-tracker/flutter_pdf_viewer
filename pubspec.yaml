@@ -13,6 +13,10 @@ dependencies:
     sdk: flutter
   native_device_orientation: ^2.0.0
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
 flutter:
   plugin:
     platforms:
